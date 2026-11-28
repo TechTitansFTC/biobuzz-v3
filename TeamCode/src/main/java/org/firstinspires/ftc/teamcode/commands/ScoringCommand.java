@@ -27,6 +27,8 @@ public class ScoringCommand extends CommandBase {
     public static double TARGET_Y_DOWN = 55;
     public static double TARGET_Y_UP = 85.5;
     public static double FIELD_MID_Y = 72;
+    public static double TARGET_TURRET_ROTATION_DEGREES = 361;
+    public static double TARGET_SHOOTER_MOTOR_RPM = -1;
 
     private final ScoringSubsystem scoringSubsystem;
     private final Follower follower;
@@ -108,6 +110,7 @@ public class ScoringCommand extends CommandBase {
 
         double distanceToTarget = scoringSubsystem.getDistanceToTarget();
         double pollenTurretTargetRPM = POLLEN_TURRET_VELOCITY_MODEL(distanceToTarget);
+        if (TARGET_SHOOTER_MOTOR_RPM != -1) pollenTurretTargetRPM = TARGET_SHOOTER_MOTOR_RPM;
         double pollenTurretCurrentRPM = scoringSubsystem.getPollenShooterRPM();
         scoringSubsystem.setPollenShooterTargetRPM(pollenTurretTargetRPM);
         pollenTurretMotorController.setTarget(pollenTurretTargetRPM);
@@ -129,6 +132,9 @@ public class ScoringCommand extends CommandBase {
             pollenTurretServoPower = pollenTurretServoController.calculateOutput(previousBearing, controllerTimer.seconds());
         } else {
             double fieldAngleToTarget = scoringSubsystem.getAngleToTarget();
+            if (TARGET_TURRET_ROTATION_DEGREES != 361) {
+                fieldAngleToTarget = TARGET_TURRET_ROTATION_DEGREES;
+            }
 
             double robotRelativeTargetAngle = wrapAngle(fieldAngleToTarget - currHeading);
 
