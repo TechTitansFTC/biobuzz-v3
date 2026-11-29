@@ -188,7 +188,12 @@ public class ScoringSubsystem extends SubsystemBase {
         int reverse = 1;
         if (POLLEN_TURRET_CAMERA_REVERSED) reverse = -1;
 
-        return reverse * rawDegrees * ENCODER_TO_TURRET_RATIO;
+        double degrees = reverse * rawDegrees * ENCODER_TO_TURRET_RATIO;
+
+        while (degrees > 180) degrees -= 360;
+        while (degrees < -180) degrees += 360;
+
+        return degrees;
     }
 
     private void updateFilteredRPM() {
