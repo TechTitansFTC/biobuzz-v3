@@ -93,7 +93,10 @@ public class TeleOp extends OpMode {
         gamepadEx.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                 .whenPressed(() -> PoseStorage.TEAM = "R");
         gamepadEx.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whenPressed(() -> follower.setPose(new Pose(robotWidth / 2, robotHeight / 2, Math.toRadians(90))));
+                .whenPressed(() -> {
+                    follower.setPose(new Pose(robotWidth / 2, robotHeight / 2, Math.toRadians(90)));
+                    scoringSubsystem.setPosition(follower.pose());
+                });
     }
 
     @Override

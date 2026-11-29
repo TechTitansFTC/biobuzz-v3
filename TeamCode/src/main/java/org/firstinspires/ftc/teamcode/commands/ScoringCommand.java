@@ -18,10 +18,14 @@ public class ScoringCommand extends CommandBase {
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KI = 0;
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KD = 0;
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KF = 0;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP = 0;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD = 0;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KP = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KI = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KD = 0;
-    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KF = 0;
+    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KF = 0.032624286;
     public static double TARGET_X_RED = 55.5;
     public static double TARGET_X_BLUE = 84;
     public static double TARGET_Y_DOWN = 55;
@@ -29,6 +33,7 @@ public class ScoringCommand extends CommandBase {
     public static double FIELD_MID_Y = 72;
     public static double TARGET_TURRET_ROTATION_DEGREES = 361;
     public static double TARGET_SHOOTER_MOTOR_RPM = -1;
+    public static boolean RETAIN_BEARING_TO_ZERO = true;
 
     private final ScoringSubsystem scoringSubsystem;
     private final Follower follower;
@@ -39,7 +44,7 @@ public class ScoringCommand extends CommandBase {
 
     private double pollenTurretServoPower;
     private double pollenTurretMotorPower;
-    private double previousBearing;
+    private double bearing;
 
     private final InterpolatingTable rpmTable;
     private final InterpolatingTable hoodTable;
@@ -54,7 +59,7 @@ public class ScoringCommand extends CommandBase {
         pollenTurretServoPower = 0;
         pollenTurretMotorPower = 0;
 
-        previousBearing = 0;
+        bearing = 0;
 
         rpmTable = new InterpolatingTable();
         hoodTable = new InterpolatingTable();
@@ -112,7 +117,6 @@ public class ScoringCommand extends CommandBase {
         double pollenTurretTargetRPM = POLLEN_TURRET_VELOCITY_MODEL(distanceToTarget);
         if (TARGET_SHOOTER_MOTOR_RPM != -1) pollenTurretTargetRPM = TARGET_SHOOTER_MOTOR_RPM;
         double pollenTurretCurrentRPM = scoringSubsystem.getPollenShooterRPM();
-        scoringSubsystem.setPollenShooterTargetRPM(pollenTurretTargetRPM);
         pollenTurretMotorController.setTarget(pollenTurretTargetRPM);
         pollenTurretMotorPower = pollenTurretMotorController.calculateOutput(pollenTurretCurrentRPM, controllerTimer.seconds());
 
@@ -123,14 +127,23 @@ public class ScoringCommand extends CommandBase {
         // Servo Power
         double offsetDegreesPollen = scoringSubsystem.getBearing();
         scoringSubsystem.setAngleToTarget(xDiff, yDiff);
+        double currentValuePollenTurretServo = scoringSubsystem.getPollenTurretAngleDegrees();
         if (offsetDegreesPollen != 361 || bearingRetainerTimer.seconds() <= RETAIN_BEARING_TIME) {
+            pollenTurretServoController.setConstants(POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP, POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI,
+                    POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD, POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF);
             if (offsetDegreesPollen != 361) {
-                previousBearing = offsetDegreesPollen;
+                bearing = offsetDegreesPollen;
                 bearingRetainerTimer.reset();
+            } else if (RETAIN_BEARING_TO_ZERO) {
+                bearing = 0;
             }
-            pollenTurretServoController.setTarget(0);
-            pollenTurretServoPower = pollenTurretServoController.calculateOutput(previousBearing, controllerTimer.seconds());
+
+            double targetAngle = wrapAngle(currentValuePollenTurretServo - bearing);
+            pollenTurretServoController.setTarget(targetAngle);
+            pollenTurretServoPower = pollenTurretServoController.calculateOutput(currentValuePollenTurretServo, controllerTimer.seconds());
         } else {
+            pollenTurretServoController.setConstants(POLLEN_TURRET_SERVO_CONTROLLER_KP, POLLEN_TURRET_SERVO_CONTROLLER_KI,
+                    POLLEN_TURRET_SERVO_CONTROLLER_KD, POLLEN_TURRET_SERVO_CONTROLLER_KF);
             double fieldAngleToTarget = scoringSubsystem.getAngleToTarget();
 
             double robotRelativeTargetAngle = wrapAngle(fieldAngleToTarget - currHeading);
@@ -139,16 +152,15 @@ public class ScoringCommand extends CommandBase {
             }
 
             scoringSubsystem.setTargetPollenTurretAngleDegrees(robotRelativeTargetAngle);
-
-            double currentValuePollenTurretServo = scoringSubsystem.getPollenTurretAngleDegrees();
             pollenTurretServoController.setTarget(robotRelativeTargetAngle);
-            scoringSubsystem.setTargetPollenTurretAngleDegrees(fieldAngleToTarget);
             pollenTurretServoPower = pollenTurretServoController.calculateOutput(
                     currentValuePollenTurretServo,
                     controllerTimer.seconds()
             );
         }
 
+        scoringSubsystem.setPollenShooterTargetRPM(pollenTurretMotorController.getTarget());
+        scoringSubsystem.setTargetPollenTurretAngleDegrees(pollenTurretServoController.getTarget());
         scoringSubsystem.setPollenTurretServoPower(pollenTurretServoPower);
         scoringSubsystem.setPollenTurretShooterPower(pollenTurretMotorPower);
         controllerTimer.reset();
