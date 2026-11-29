@@ -58,7 +58,7 @@ public class ScoringSubsystem extends SubsystemBase {
     private double currHeading;
     private double angleToTarget;
     private double distanceToTarget;
-
+    private double targetTurretAngle;
     public ScoringSubsystem(HardwareMap hardwareMap, TelemetryManager telemetry) {
         this.telemetry = telemetry;
 
@@ -78,6 +78,7 @@ public class ScoringSubsystem extends SubsystemBase {
 
         angleToTarget = 0;
         distanceToTarget = 0;
+        targetTurretAngle = 0;
         currX = 0;
         currY = 0;
 
@@ -112,14 +113,17 @@ public class ScoringSubsystem extends SubsystemBase {
         telemetry.addLine("");
         telemetry.addLine("Scoring");
         telemetry.addData("Camera bearing", getBearing());
+        telemetry.addData("Turret Encoder Angle", getPollenTurretAngleDegrees());
+        telemetry.addData("Target Turret Angle", getTargetPollenTurretAngleDegrees());
         telemetry.addData("Pollen shooter RPM", getPollenShooterRPM());
         telemetry.addData("Pollen shooter target", getPollenShooterTargetRPM());
+        telemetry.addData("Hood Pos", getHoodPosition());
+        telemetry.addData("Angle to Target", getAngleToTarget());
+        telemetry.addData("Distance to Target", getDistanceToTarget());
+        telemetry.addLine("Position");
         telemetry.addData("CurrX", getCurrX());
         telemetry.addData("CurrY", getCurrY());
         telemetry.addData("CurrHeading", getCurrHeading());
-        telemetry.addData("Angle to Target", getAngleToTarget());
-        telemetry.addData("Distance to Target", getDistanceToTarget());
-        telemetry.addData("hood pos", getHoodPosition());
     }
 
     public void setPollenShooterTargetRPM(double target) { targetMotorRPM = target; }
@@ -188,12 +192,15 @@ public class ScoringSubsystem extends SubsystemBase {
         int reverse = 1;
         if (POLLEN_TURRET_CAMERA_REVERSED) reverse = -1;
 
-        double degrees = reverse * rawDegrees * ENCODER_TO_TURRET_RATIO;
+        return reverse * rawDegrees * ENCODER_TO_TURRET_RATIO;
+    }
 
-        while (degrees > 180) degrees -= 360;
-        while (degrees < -180) degrees += 360;
+    public double getTargetPollenTurretAngleDegrees() {
+        return targetTurretAngle;
+    }
 
-        return degrees;
+    public void setTargetPollenTurretAngleDegrees(double angle) {
+        targetTurretAngle = angle;
     }
 
     private void updateFilteredRPM() {

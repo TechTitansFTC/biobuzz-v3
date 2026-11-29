@@ -51,6 +51,7 @@ public class MecanumDriveSubsystem extends SubsystemBase {
 
     public void drive(double x, double y, double rx) {
         double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+        telemetry.addData("Bot heading", botHeading);
 
         // Rotate the movement direction counter to the bot's rotation
         double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);

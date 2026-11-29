@@ -132,14 +132,17 @@ public class ScoringCommand extends CommandBase {
             pollenTurretServoPower = pollenTurretServoController.calculateOutput(previousBearing, controllerTimer.seconds());
         } else {
             double fieldAngleToTarget = scoringSubsystem.getAngleToTarget();
-            if (TARGET_TURRET_ROTATION_DEGREES != 361) {
-                fieldAngleToTarget = TARGET_TURRET_ROTATION_DEGREES;
-            }
 
             double robotRelativeTargetAngle = wrapAngle(fieldAngleToTarget - currHeading);
+            if (TARGET_TURRET_ROTATION_DEGREES != 361) {
+                robotRelativeTargetAngle = TARGET_TURRET_ROTATION_DEGREES;
+            }
+
+            scoringSubsystem.setTargetPollenTurretAngleDegrees(robotRelativeTargetAngle);
 
             double currentValuePollenTurretServo = scoringSubsystem.getPollenTurretAngleDegrees();
             pollenTurretServoController.setTarget(robotRelativeTargetAngle);
+            scoringSubsystem.setTargetPollenTurretAngleDegrees(fieldAngleToTarget);
             pollenTurretServoPower = pollenTurretServoController.calculateOutput(
                     currentValuePollenTurretServo,
                     controllerTimer.seconds()

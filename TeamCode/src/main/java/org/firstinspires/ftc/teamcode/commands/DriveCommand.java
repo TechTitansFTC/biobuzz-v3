@@ -23,7 +23,7 @@ public class DriveCommand extends CommandBase {
         double y = gamepad.getLeftY();
         double rotation = gamepad.getRightX();
 
-        drive.drive(x, y, rotation);
+        drive.robotCentricDrive(x, y, rotation);
     }
 
     @Override
