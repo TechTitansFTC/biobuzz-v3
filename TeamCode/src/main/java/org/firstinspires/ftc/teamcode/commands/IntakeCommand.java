@@ -16,7 +16,7 @@ public class IntakeCommand extends CommandBase {
     public static double RIGHT_INTAKE_PIVOT_SERVO_UP_POSITION = 0.8;
     public static double RIGHT_INTAKE_PIVOT_SERVO_MIDDLE_POSITION = 0.63;
     public static double INTAKE_PIVOT_UP_BUFFER_TIME = 0.25;
-    public static boolean USE_SENSOR4_ONLY = true;
+    public static boolean USE_SENSOR4_ONLY = false;
     private final IntakeSubsystem intakeSubsystem;
     private final ElapsedTime timer;
     public IntakeCommand(IntakeSubsystem intakeSubsystem) {
@@ -37,7 +37,7 @@ public class IntakeCommand extends CommandBase {
         if (intakeSubsystem.getSensor3()) count++;
         if (intakeSubsystem.getSensor4()) count++;
 
-        if ((USE_SENSOR4_ONLY && intakeSubsystem.getSensor4()) || count >= 4) {
+        if ((USE_SENSOR4_ONLY && intakeSubsystem.getSensor1()) || count >= 4) {
             intakeSubsystem.setLeftIntakePivotServoPosition(LEFT_INTAKE_PIVOT_SERVO_UP_POSITION);
             intakeSubsystem.setRightIntakePivotServoPosition(RIGHT_INTAKE_PIVOT_SERVO_UP_POSITION);
             timer.reset();

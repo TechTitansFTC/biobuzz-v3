@@ -22,11 +22,11 @@ public class ScoringCommand extends CommandBase {
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0.001;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD = 0;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF = 0.03;
-    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KP = 0;
+    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KP = 0.0002;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KI = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KD = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KF = 0.032624286;
-    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KV = 0;
+    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KV = 0.000167;
     public static double NOMINAL_VOLTAGE = 12.0;
     public static double TARGET_X_RED = 55.5;
     public static double TARGET_X_BLUE = 84;
@@ -66,7 +66,14 @@ public class ScoringCommand extends CommandBase {
         rpmTable = new InterpolatingTable();
         hoodTable = new InterpolatingTable();
 
-        rpmTable.put(0, 0);
+        rpmTable.put(100, 4000);
+        rpmTable.put(70, 3500);
+        rpmTable.put(46.539, 3500);
+        rpmTable.put(41.14, 3500);
+        rpmTable.put(37.00, 3475);
+        rpmTable.put(35.02, 3450);
+        rpmTable.put(27.65, 3400);
+        rpmTable.put(0, 3350);
 
         hoodTable.put(0, 0);
 

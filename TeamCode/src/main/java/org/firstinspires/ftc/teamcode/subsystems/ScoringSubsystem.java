@@ -85,7 +85,6 @@ public class ScoringSubsystem extends SubsystemBase {
         targetTurretAngle = 0;
         currX = 0;
         currY = 0;
-        batteryVoltage = -1;
 
         if (RIGHT_POLLEN_TURRET_MOTOR_REVERSED) {
             rightPollenTurretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -98,6 +97,7 @@ public class ScoringSubsystem extends SubsystemBase {
         aprilTag = new AprilTagProcessor.Builder().setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES).build();
         voltageTimer = new ElapsedTime();
         voltageTimer.reset();
+        batteryVoltage = battery.getVoltage();
 
         PanelsFrameSource panelsFrames = new PanelsFrameSource();
         pollenTurretCamera = new VisionPortal.Builder()
