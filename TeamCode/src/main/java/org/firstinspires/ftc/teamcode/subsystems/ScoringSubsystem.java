@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
@@ -40,6 +41,7 @@ public class ScoringSubsystem extends SubsystemBase {
     public static double POLLEN_SHOOTER_RPM_FILTER = 0.3;
     public static double ENCODER_TO_TURRET_RATIO = 1.1636;
     public static boolean REVERSE_TURRET_ENCODER_DIRECTION = true;
+    public static double CHECK_VOLTAGE_TIME = 0.5;
 
     private final DcMotorEx rightPollenTurretMotor;
     private final DcMotorEx leftPollenTurretMotor;
@@ -49,7 +51,9 @@ public class ScoringSubsystem extends SubsystemBase {
     private final AprilTagProcessor aprilTag;
     private final VisionPortal pollenTurretCamera;
     private final VoltageSensor battery;
+    private double batteryVoltage;
     private final TelemetryManager telemetry;
+    private final ElapsedTime voltageTimer;
     private double filteredRpm = 0;
     private boolean firstShooterUpdate = true;
     private double targetMotorRPM = 0;
@@ -81,6 +85,7 @@ public class ScoringSubsystem extends SubsystemBase {
         targetTurretAngle = 0;
         currX = 0;
         currY = 0;
+        batteryVoltage = -1;
 
         if (RIGHT_POLLEN_TURRET_MOTOR_REVERSED) {
             rightPollenTurretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -91,6 +96,8 @@ public class ScoringSubsystem extends SubsystemBase {
 
         battery = hardwareMap.voltageSensor.iterator().next();
         aprilTag = new AprilTagProcessor.Builder().setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES).build();
+        voltageTimer = new ElapsedTime();
+        voltageTimer.reset();
 
         PanelsFrameSource panelsFrames = new PanelsFrameSource();
         pollenTurretCamera = new VisionPortal.Builder()
@@ -109,6 +116,10 @@ public class ScoringSubsystem extends SubsystemBase {
     @Override
     public void periodic() {
         updateFilteredRPM();
+        if (voltageTimer.seconds() >= CHECK_VOLTAGE_TIME) {
+            setBatteryVoltage(battery.getVoltage());
+            voltageTimer.reset();
+        }
 
         telemetry.addLine("");
         telemetry.addLine("Scoring");
@@ -148,9 +159,11 @@ public class ScoringSubsystem extends SubsystemBase {
     }
 
     public double getBatteryVoltage() {
-        return battery.getVoltage();
+        return batteryVoltage;
     }
-
+    private void setBatteryVoltage(double voltage) {
+        this.batteryVoltage = voltage;
+    }
     public Double getBearing() {
         List<AprilTagDetection> detections = aprilTag.getDetections();
 

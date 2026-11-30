@@ -13,19 +13,21 @@ import org.firstinspires.ftc.teamcode.util.PIDController;
 
 @Configurable
 public class ScoringCommand extends CommandBase {
-    public static double RETAIN_BEARING_TIME = 0.35; // seconds
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KP = 0;
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KI = 0;
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KD = 0;
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KF = 0;
-    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP = 0;
-    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0;
+    public static double RETAIN_BEARING_TIME = 0.1; // seconds
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KP = 0.003;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KI = 0.001;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KD = 0.00001;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KF = 0.045;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP = 0.002;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0.001;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD = 0;
-    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF = 0;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF = 0.03;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KP = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KI = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KD = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KF = 0.032624286;
+    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KV = 0;
+    public static double NOMINAL_VOLTAGE = 12.0;
     public static double TARGET_X_RED = 55.5;
     public static double TARGET_X_BLUE = 84;
     public static double TARGET_Y_DOWN = 55;
@@ -71,7 +73,7 @@ public class ScoringCommand extends CommandBase {
         pollenTurretServoController = new PIDController(POLLEN_TURRET_SERVO_CONTROLLER_KP, POLLEN_TURRET_SERVO_CONTROLLER_KI,
                 POLLEN_TURRET_SERVO_CONTROLLER_KD, POLLEN_TURRET_SERVO_CONTROLLER_KF);
         pollenTurretMotorController = new PIDController(POLLEN_SHOOTER_MOTOR_CONTROLLER_KP, POLLEN_SHOOTER_MOTOR_CONTROLLER_KI,
-                POLLEN_SHOOTER_MOTOR_CONTROLLER_KD, POLLEN_SHOOTER_MOTOR_CONTROLLER_KF);
+                POLLEN_SHOOTER_MOTOR_CONTROLLER_KD, POLLEN_SHOOTER_MOTOR_CONTROLLER_KF, POLLEN_SHOOTER_MOTOR_CONTROLLER_KV);
 
         addRequirements(scoringSubsystem);
     }
@@ -87,7 +89,7 @@ public class ScoringCommand extends CommandBase {
         pollenTurretServoController.setConstants(POLLEN_TURRET_SERVO_CONTROLLER_KP, POLLEN_TURRET_SERVO_CONTROLLER_KI,
                 POLLEN_TURRET_SERVO_CONTROLLER_KD, POLLEN_TURRET_SERVO_CONTROLLER_KF);
         pollenTurretMotorController.setConstants(POLLEN_SHOOTER_MOTOR_CONTROLLER_KP, POLLEN_SHOOTER_MOTOR_CONTROLLER_KI,
-                POLLEN_SHOOTER_MOTOR_CONTROLLER_KD, POLLEN_SHOOTER_MOTOR_CONTROLLER_KF);
+                POLLEN_SHOOTER_MOTOR_CONTROLLER_KD, POLLEN_SHOOTER_MOTOR_CONTROLLER_KF, POLLEN_SHOOTER_MOTOR_CONTROLLER_KV);
 
         scoringSubsystem.setPosition(follower.pose());
         double currX = scoringSubsystem.getCurrX();
@@ -118,7 +120,9 @@ public class ScoringCommand extends CommandBase {
         if (TARGET_SHOOTER_MOTOR_RPM != -1) pollenTurretTargetRPM = TARGET_SHOOTER_MOTOR_RPM;
         double pollenTurretCurrentRPM = scoringSubsystem.getPollenShooterRPM();
         pollenTurretMotorController.setTarget(pollenTurretTargetRPM);
-        pollenTurretMotorPower = pollenTurretMotorController.calculateOutput(pollenTurretCurrentRPM, controllerTimer.seconds());
+        double rawPower = pollenTurretMotorController.calculateOutput(pollenTurretCurrentRPM, controllerTimer.seconds());
+        double voltage = scoringSubsystem.getBatteryVoltage();
+        pollenTurretMotorPower = rawPower * (NOMINAL_VOLTAGE / voltage);
 
         double hoodTargetPos = HOOD_TURRET_POSITION_MODEL(distanceToTarget);
 

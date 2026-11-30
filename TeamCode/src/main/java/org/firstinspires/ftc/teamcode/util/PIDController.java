@@ -10,7 +10,7 @@ public class PIDController {
     private double ki; // Integral gain
     private double kd; // Derivative gain
     private double kf; // Feedforward
-
+    private double kv; // velocity
     private double target; // Setpoint
     private double integral; // Integral term accumulation
     private double previousError; // Previous error value
@@ -20,6 +20,18 @@ public class PIDController {
         this.ki = ki;
         this.kd = kd;
         this.kf = kf;
+        this.kv = -1;
+        this.target = 0.0;
+        this.integral = 0.0;
+        this.previousError = 0.0;
+    }
+
+    public PIDController(double kp, double ki, double kd, double kf, double kv) {
+        this.kp = kp;
+        this.ki = ki;
+        this.kd = kd;
+        this.kf = kf;
+        this.kv = kv;
         this.target = 0.0;
         this.integral = 0.0;
         this.previousError = 0.0;
@@ -34,6 +46,15 @@ public class PIDController {
         this.ki = ki;
         this.kd = kd;
         this.kf = kf;
+        this.kv = -1;
+    }
+
+    public void setConstants(double kp, double ki, double kd, double kf, double kv) {
+        this.kp = kp;
+        this.ki = ki;
+        this.kd = kd;
+        this.kf = kf;
+        this.kv = kv;
     }
 
     public double getTarget() {
@@ -67,11 +88,16 @@ public class PIDController {
         } else if (currentValue - target > 0) {
             feedforwardTerm = -kf;
         }
-
         if (flipKp) feedforwardTerm *= -1;
 
+        // Velocity term
+        double velocityTerm = 0;
+        if (kv != -1) {
+            velocityTerm = kv * target;
+        }
+
         // Calculate the output value
-        double output = proportionalTerm + integralTerm + derivativeTerm + feedforwardTerm;
+        double output = proportionalTerm + integralTerm + derivativeTerm + feedforwardTerm + velocityTerm;
 
         // Update previous error value
         previousError = error;

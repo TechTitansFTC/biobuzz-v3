@@ -57,7 +57,7 @@ public class IntakeAndTransfer extends OpMode {
         // Commands
         driveCommand = new DriveCommand(gamepadEx, mecanumDriveSubsystem);
         intakeCommand = new IntakeCommand(intakeSubsystem);
-        flowerIntakeCommand = new FlowerIntakeCommand(flowerSubsystem);
+        flowerIntakeCommand = new FlowerIntakeCommand(flowerSubsystem, intakeSubsystem);
         reverseCommand = new ReverseCommand(intakeSubsystem);
 
         // Bindings

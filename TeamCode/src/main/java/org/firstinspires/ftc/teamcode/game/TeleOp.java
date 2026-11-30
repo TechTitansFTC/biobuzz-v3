@@ -71,7 +71,7 @@ public class TeleOp extends OpMode {
         // Commands
         driveCommand = new DriveCommand(gamepadEx, mecanumDriveSubsystem);
         intakeCommand = new IntakeCommand(intakeSubsystem);
-        flowerIntakeCommand = new FlowerIntakeCommand(flowerSubsystem);
+        flowerIntakeCommand = new FlowerIntakeCommand(flowerSubsystem, intakeSubsystem);
         reverseCommand = new ReverseCommand(intakeSubsystem);
         scoringCommand = new ScoringCommand(scoringSubsystem, follower);
         shootCommand = new ShootCommand(gateSubsystem);
