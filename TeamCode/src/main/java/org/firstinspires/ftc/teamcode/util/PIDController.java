@@ -14,7 +14,8 @@ public class PIDController {
     private double target; // Setpoint
     private double integral; // Integral term accumulation
     private double previousError; // Previous error value
-
+    private double filteredDerivative = 0.0;
+    private static final double DERIVATIVE_FILTER = 0.2; // 0.1 = smoother, 0.3 = faster
     public PIDController(double kp, double ki, double kd, double kf) {
         this.kp = kp;
         this.ki = ki;
@@ -37,8 +38,15 @@ public class PIDController {
         this.previousError = 0.0;
     }
 
-    public void setTarget(double target) {
-        this.target = target;
+    private final double maxIntegralOutput = 0.25; // Caps (ki * integral) to ±0.25 power
+
+    public void setTarget(double newTarget) {
+        // If the target jumped across the ±180° seam, clear windup and prevent derivative kick
+        if (Math.abs(newTarget - this.target) > 180.0) {
+            this.integral = 0.0;
+            this.previousError = 0.0;
+        }
+        this.target = newTarget;
     }
 
     public void setConstants(double kp, double ki, double kd, double kf) {
@@ -76,10 +84,16 @@ public class PIDController {
 
         // Integral term
         integral += error * deltaTime;
+        if (ki > 0) {
+            double maxIntegral = maxIntegralOutput / ki;
+            integral = Math.max(-maxIntegral, Math.min(maxIntegral, integral));
+        }
         double integralTerm = ki * integral;
 
         // Derivative term
-        double derivativeTerm = kd * ((error - previousError) / deltaTime);
+        double rawDerivative = (error - previousError) / deltaTime;
+        filteredDerivative += DERIVATIVE_FILTER * (rawDerivative - filteredDerivative);
+        double derivativeTerm = kd * filteredDerivative;
 
         // Feedforward term
         double feedforwardTerm = 0;

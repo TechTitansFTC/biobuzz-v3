@@ -57,6 +57,10 @@ public class ScoringSubsystem extends SubsystemBase {
     private double filteredRpm = 0;
     private boolean firstShooterUpdate = true;
     private double targetMotorRPM = 0;
+    private double lastRawEncoderDeg = 0;
+    private int encoderRotations = 0;
+    private double continuousTurretAngle = 0;
+    private boolean firstEncoderRead = true;
     private double currX;
     private double currY;
     private double currHeading;
@@ -116,6 +120,7 @@ public class ScoringSubsystem extends SubsystemBase {
     @Override
     public void periodic() {
         updateFilteredRPM();
+        updateTurretAngle();
         if (voltageTimer.seconds() >= CHECK_VOLTAGE_TIME) {
             setBatteryVoltage(battery.getVoltage());
             voltageTimer.reset();
@@ -195,17 +200,29 @@ public class ScoringSubsystem extends SubsystemBase {
         return hoodServo.getPosition();
     }
 
-    public double getPollenTurretAngleDegrees() {
+    private void updateTurretAngle() {
         double voltage = pollenTurretEncoder.getVoltage();
-        double rawDegrees = (voltage / 3.3) * 360.0;
+        double rawDegrees = ((voltage / 3.3) * 360.0) - 180.0;
 
-        // FORWARD WILL BE POSITIVE 180 degrees pleeeeeaase
-        rawDegrees -= 180;
+        if (firstEncoderRead) {
+            lastRawEncoderDeg = rawDegrees;
+            firstEncoderRead = false;
+        }
 
-        int reverse = 1;
-        if (POLLEN_TURRET_CAMERA_REVERSED) reverse = -1;
+        double delta = rawDegrees - lastRawEncoderDeg;
+        if (delta > 180.0) {
+            encoderRotations--;
+        } else if (delta < -180.0) {
+            encoderRotations++;
+        }
+        lastRawEncoderDeg = rawDegrees;
 
-        return reverse * rawDegrees * ENCODER_TO_TURRET_RATIO;
+        int reverse = REVERSE_TURRET_ENCODER_DIRECTION ? -1 : 1;
+        continuousTurretAngle = reverse * (rawDegrees + (encoderRotations * 360.0)) * ENCODER_TO_TURRET_RATIO;
+    }
+
+    public double getPollenTurretAngleDegrees() {
+        return continuousTurretAngle;
     }
 
     public double getTargetPollenTurretAngleDegrees() {

@@ -14,11 +14,12 @@ import org.firstinspires.ftc.teamcode.util.PIDController;
 @Configurable
 public class ScoringCommand extends CommandBase {
     public static double RETAIN_BEARING_TIME = 0.1; // seconds
+    public static double TURRET_PUSH_BACK_POWER = 0.4; // power out of 1
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KP = 0.003;
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KI = 0.001;
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KD = 0.00001;
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KF = 0.045;
-    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP = 0.002;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KI = 0.003;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KD = 0.0001;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KF = 0.03;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP = 0.003;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0.001;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD = 0;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF = 0.03;
@@ -27,6 +28,8 @@ public class ScoringCommand extends CommandBase {
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KD = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KF = 0.032624286;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KV = 0.000167;
+    public static double TURRET_HYSTERESIS_BUFFER = 10.0; // Allows up to ±190° before unwinding
+    public static double TURRET_HARD_STOP_DEGREES = 195.0; // Stops outward power before the ±209.45° encoder rollover
     public static double NOMINAL_VOLTAGE = 12.0;
     public static double TARGET_X_RED = 55.5;
     public static double TARGET_X_BLUE = 84;
@@ -66,13 +69,14 @@ public class ScoringCommand extends CommandBase {
         rpmTable = new InterpolatingTable();
         hoodTable = new InterpolatingTable();
 
-        rpmTable.put(100, 4000);
-        rpmTable.put(70, 3500);
-        rpmTable.put(46.539, 3500);
+        rpmTable.put(6, 4000);
+        rpmTable.put(69.31, 4000);
+        rpmTable.put(48, 3650);
+        rpmTable.put(46.68, 3575 );
         rpmTable.put(41.14, 3500);
         rpmTable.put(37.00, 3475);
-        rpmTable.put(35.02, 3450);
-        rpmTable.put(27.65, 3400);
+        rpmTable.put(33, 3300);
+        rpmTable.put(27.65, 3250);
         rpmTable.put(0, 3350);
 
         hoodTable.put(0, 0);
@@ -139,9 +143,15 @@ public class ScoringCommand extends CommandBase {
         double offsetDegreesPollen = scoringSubsystem.getBearing();
         scoringSubsystem.setAngleToTarget(xDiff, yDiff);
         double currentValuePollenTurretServo = scoringSubsystem.getPollenTurretAngleDegrees();
+
+        double targetAngle;
         if (offsetDegreesPollen != 361 || bearingRetainerTimer.seconds() <= RETAIN_BEARING_TIME) {
-            pollenTurretServoController.setConstants(POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP, POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI,
-                    POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD, POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF);
+            pollenTurretServoController.setConstants(
+                    POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP,
+                    POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI,
+                    POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD,
+                    POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF
+            );
             if (offsetDegreesPollen != 361) {
                 bearing = offsetDegreesPollen;
                 bearingRetainerTimer.reset();
@@ -149,26 +159,43 @@ public class ScoringCommand extends CommandBase {
                 bearing = 0;
             }
 
-            double targetAngle = wrapAngle(currentValuePollenTurretServo - bearing);
-            pollenTurretServoController.setTarget(targetAngle);
-            pollenTurretServoPower = pollenTurretServoController.calculateOutput(currentValuePollenTurretServo, controllerTimer.seconds());
+            targetAngle = wrapAngle(currentValuePollenTurretServo - bearing);
         } else {
-            pollenTurretServoController.setConstants(POLLEN_TURRET_SERVO_CONTROLLER_KP, POLLEN_TURRET_SERVO_CONTROLLER_KI,
-                    POLLEN_TURRET_SERVO_CONTROLLER_KD, POLLEN_TURRET_SERVO_CONTROLLER_KF);
-            double fieldAngleToTarget = scoringSubsystem.getAngleToTarget();
-
-            double robotRelativeTargetAngle = wrapAngle(fieldAngleToTarget - currHeading);
-            if (TARGET_TURRET_ROTATION_DEGREES != 361) {
-                robotRelativeTargetAngle = TARGET_TURRET_ROTATION_DEGREES;
-            }
-
-            scoringSubsystem.setTargetPollenTurretAngleDegrees(robotRelativeTargetAngle);
-            pollenTurretServoController.setTarget(robotRelativeTargetAngle);
-            pollenTurretServoPower = pollenTurretServoController.calculateOutput(
-                    currentValuePollenTurretServo,
-                    controllerTimer.seconds()
+            pollenTurretServoController.setConstants(
+                    POLLEN_TURRET_SERVO_CONTROLLER_KP,
+                    POLLEN_TURRET_SERVO_CONTROLLER_KI,
+                    POLLEN_TURRET_SERVO_CONTROLLER_KD,
+                    POLLEN_TURRET_SERVO_CONTROLLER_KF
             );
+            double fieldAngleToTarget = scoringSubsystem.getAngleToTarget();
+            targetAngle = wrapAngle(fieldAngleToTarget - currHeading);
+            if (TARGET_TURRET_ROTATION_DEGREES != 361) {
+                targetAngle = TARGET_TURRET_ROTATION_DEGREES;
+            }
         }
+
+// Apply hysteresis so the turret doesn't jitter back and forth across ±180°
+        targetAngle = applyTurretHysteresis(targetAngle, currentValuePollenTurretServo);
+
+        pollenTurretServoController.setTarget(targetAngle);
+        pollenTurretServoPower = pollenTurretServoController.calculateOutput(
+                currentValuePollenTurretServo,
+                controllerTimer.seconds()
+        );
+
+// Software hard-stop: block power that pushes further toward the encoder rollover
+// (Swap > 0 and < 0 if positive servo power decreases getPollenTurretAngleDegrees())
+        if (currentValuePollenTurretServo >= TURRET_HARD_STOP_DEGREES) {
+            pollenTurretServoPower = Math.min(pollenTurretServoPower, -TURRET_PUSH_BACK_POWER);
+        } else if (currentValuePollenTurretServo <= -TURRET_HARD_STOP_DEGREES) {
+            pollenTurretServoPower = Math.max(pollenTurretServoPower, TURRET_PUSH_BACK_POWER);
+        }
+
+        scoringSubsystem.setPollenShooterTargetRPM(pollenTurretMotorController.getTarget());
+        scoringSubsystem.setTargetPollenTurretAngleDegrees(pollenTurretServoController.getTarget());
+        scoringSubsystem.setPollenTurretServoPower(pollenTurretServoPower);
+        scoringSubsystem.setPollenTurretShooterPower(pollenTurretMotorPower);
+        controllerTimer.reset();
 
         scoringSubsystem.setPollenShooterTargetRPM(pollenTurretMotorController.getTarget());
         scoringSubsystem.setTargetPollenTurretAngleDegrees(pollenTurretServoController.getTarget());
@@ -201,5 +228,15 @@ public class ScoringCommand extends CommandBase {
             degrees += 360;
         }
         return degrees;
+    }
+
+    private double applyTurretHysteresis(double wrappedTarget, double currentTurretAngle) {
+        if (currentTurretAngle > 0 && wrappedTarget < -180.0 + TURRET_HYSTERESIS_BUFFER) {
+            return wrappedTarget + 360.0;
+        }
+        if (currentTurretAngle < 0 && wrappedTarget > 180.0 - TURRET_HYSTERESIS_BUFFER) {
+            return wrappedTarget - 360.0;
+        }
+        return wrappedTarget;
     }
 }

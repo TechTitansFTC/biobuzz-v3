@@ -12,6 +12,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -32,6 +33,8 @@ import org.firstinspires.ftc.teamcode.subsystems.MecanumDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ScoringSubsystem;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
 
+import java.util.List;
+
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="TeleOp Main")
 public class TeleOp extends OpMode {
     MecanumDriveSubsystem mecanumDriveSubsystem;
@@ -49,8 +52,14 @@ public class TeleOp extends OpMode {
     Follower follower;
     TelemetryManager telemetryManager;
     GateSubsystem gateSubsystem;
+    List<LynxModule> allHubs;
     @Override
     public void init () {
+        allHubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : allHubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
         // Objects
         imu = hardwareMap.get(IMU.class,"imu");
         imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(CONTROL_HUB_LOGO_FACING_DIRECTION, CONTROL_HUB_USB_FACING_DIRECTION)));
@@ -101,12 +110,16 @@ public class TeleOp extends OpMode {
 
     @Override
     public void start() {
+        // 192.168.43.1
         flowerSubsystem.setServoPosition(FLOWER_SERVO_UP);
         gateSubsystem.setGatePosition(GATE_CLOSE_POSITION);
     }
 
     @Override
     public void loop () {
+        for (LynxModule hub : allHubs) {
+            hub.clearBulkCache();
+        }
         CommandScheduler.getInstance().run();
         follower.update();
         telemetryManager.update();
