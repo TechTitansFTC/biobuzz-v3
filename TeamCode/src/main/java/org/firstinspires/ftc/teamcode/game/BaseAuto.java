@@ -130,6 +130,7 @@ public abstract class BaseAuto extends OpMode {
 
     @Override
     public void loop() {
+        allHubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : allHubs) {
             hub.clearBulkCache();
         }
