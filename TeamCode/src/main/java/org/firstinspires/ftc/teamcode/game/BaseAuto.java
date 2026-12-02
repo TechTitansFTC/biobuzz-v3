@@ -17,6 +17,9 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.qualcomm.hardware.lynx.LynxModule;
+
+import java.util.List;
 
 import org.firstinspires.ftc.teamcode.commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.commands.ScoringCommand;
@@ -80,6 +83,7 @@ public abstract class BaseAuto extends OpMode {
     private boolean garden = true;
     private int hasPollen = 0;
     private double intakeTime = 0;
+    private List<LynxModule> allHubs;
 
     protected BaseAuto(String team) {
         this.team = team;
@@ -126,6 +130,9 @@ public abstract class BaseAuto extends OpMode {
 
     @Override
     public void loop() {
+        for (LynxModule hub : allHubs) {
+            hub.clearBulkCache();
+        }
         follower.update();
         CommandScheduler.getInstance().run();
         PoseStorage.autonomousEndPose = follower.pose();

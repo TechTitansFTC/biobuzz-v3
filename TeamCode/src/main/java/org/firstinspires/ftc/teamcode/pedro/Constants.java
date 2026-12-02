@@ -49,10 +49,10 @@ public class Constants {
 
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.36083997667237244);
-                Controller secondaryTranslationalForward = Controller.proportional(0.13332072955868898);
-                Controller primaryTranslationalLateral = Controller.proportional(0.41583722553348723);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.15364074345931614);
+                Controller primaryTranslationalForward = Controller.proportional(0.22083997667237244);
+                Controller secondaryTranslationalForward = Controller.proportional(0.09332072955868898);
+                Controller primaryTranslationalLateral = Controller.proportional(0.25583722553348723);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.10364074345931614);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
@@ -60,7 +60,7 @@ public class Constants {
                 c.coast.set(Controller.proportionalFeedforward(0.013536910751513805));
                 c.brake.set(Controller.proportionalFeedforward(0.011506374138786734));
 
-                c.headingFeedback.set(Controller.proportional(4.54609929534526));
+                c.headingFeedback.set(Controller.proportional(.2554609929534526));
                 c.headingBrakeCoefficients.set(Vector2D.cartesian(0.054808648365563234, 0.004124560523022971));
 
                 c.linearBrakeCoefficients.set(Matrix.diag(-0.4469266616190252, 0.06034440717919899));

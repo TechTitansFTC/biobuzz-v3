@@ -71,7 +71,7 @@ public class ScoringSubsystem extends SubsystemBase {
         this.telemetry = telemetry;
 
         rightPollenTurretMotor = hardwareMap.get(DcMotorEx.class, "rightPollenShooter"); // expansion hub motor 2
-        leftPollenTurretMotor = hardwareMap.get(DcMotorEx.class, "leftPollenShooter");
+        leftPollenTurretMotor = hardwareMap.get(DcMotorEx.class, "leftPollenShooter"); // expansion hub motor 3
         pollenTurretServo = hardwareMap.get(CRServo.class, "pollenTurret"); // control hub servo 5
         hoodServo = hardwareMap.get(Servo.class, "hood");
 
