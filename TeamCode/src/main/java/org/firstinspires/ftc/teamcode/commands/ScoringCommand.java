@@ -72,11 +72,11 @@ public class ScoringCommand extends CommandBase {
         rpmTable.put(6, 4000);
         rpmTable.put(69.31, 4000);
         rpmTable.put(48, 3650);
-        rpmTable.put(46.68, 3575 );
+        rpmTable.put(46.68, 3575);
         rpmTable.put(41.14, 3500);
         rpmTable.put(37.00, 3475);
         rpmTable.put(33, 3300);
-        rpmTable.put(27.65, 3250);
+        rpmTable.put(27.65, 3100);
         rpmTable.put(0, 3350);
 
         hoodTable.put(0, 0);
