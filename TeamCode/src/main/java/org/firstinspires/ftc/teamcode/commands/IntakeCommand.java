@@ -52,7 +52,7 @@ public class IntakeCommand extends CommandBase {
         double currentRPM = intakeSubsystem.getIntakeRPM();
         double outputPower = pidController.calculateOutput(currentRPM, intakePIDTimer.seconds());
         pidController.setTarget(INTAKE_TARGET_RPM);
-        intakeSubsystem.setMotorPower(outputPower);
+        intakeSubsystem.setMotorPower(INTAKE_MOTOR_POWER);
         intakeSubsystem.setTargetIntakeRPM(INTAKE_TARGET_RPM);
 
         int count = 0;
