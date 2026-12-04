@@ -36,11 +36,12 @@ import java.util.List;
 @Configurable
 public class ScoringSubsystem extends SubsystemBase {
     public static boolean RIGHT_POLLEN_TURRET_MOTOR_REVERSED = false;
-    public static boolean LEFT_POLLEN_TURRET_MOTOR_REVERSED = true;
+    public static boolean LEFT_POLLEN_TURRET_MOTOR_REVERSED = false;
     public static boolean POLLEN_TURRET_CAMERA_REVERSED = true;
     public static double POLLEN_SHOOTER_RPM_FILTER = 0.3;
     public static double ENCODER_TO_TURRET_RATIO = 1.1636;
     public static boolean REVERSE_TURRET_ENCODER_DIRECTION = true;
+    public static boolean REVERSE_TURRET_MOTOR_ENCODER_DIRECTION = true;
     public static double CHECK_VOLTAGE_TIME = 0.5;
 
     private final DcMotorEx rightPollenTurretMotor;
@@ -158,8 +159,8 @@ public class ScoringSubsystem extends SubsystemBase {
     }
 
     private double getPollenTurretMotorRawRPM() {
-        double ticksPerSecond = rightPollenTurretMotor.getVelocity();
-
+        double ticksPerSecond = leftPollenTurretMotor.getVelocity();
+        if (REVERSE_TURRET_MOTOR_ENCODER_DIRECTION) ticksPerSecond *= -1;
         return (ticksPerSecond * 60) / 28.0;
     }
 

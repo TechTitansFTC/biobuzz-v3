@@ -23,11 +23,11 @@ public class ScoringCommand extends CommandBase {
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0.001;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD = 0;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF = 0.03;
-    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KP = 0.0002;
+    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KP = 0.003;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KI = 0;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KD = 0;
-    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KF = 0.032624286;
-    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KV = 0.000167;
+    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KF = 0.105;
+    public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KV = 0.00017;
     public static double TURRET_HYSTERESIS_BUFFER = 10.0; // Allows up to ±190° before unwinding
     public static double TURRET_HARD_STOP_DEGREES = 195.0; // Stops outward power before the ±209.45° encoder rollover
     public static double NOMINAL_VOLTAGE = 12.0;

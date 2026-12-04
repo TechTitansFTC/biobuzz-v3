@@ -5,6 +5,7 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -18,8 +19,9 @@ public class IntakeSubsystem extends SubsystemBase {
     public static boolean swapDigitalSensorValues = false;
     public static int LIMELIGHT_POLL_RATE_HZ = 100;
     public static int LIMELIGHT_POLLEN_PIPELINE = 0;
-    private final DcMotor intakeMotor;
-    private final DcMotor transferMotor;
+    public static boolean REVERSE_INTAKE_MOTOR_ENCODER_DIRECTION = false;
+    private final DcMotorEx intakeMotor;
+    private final DcMotorEx transferMotor;
     private final Servo leftIntakePivotServo;
     private final Servo rightIntakePivotServo;
     private final Limelight3A limelight;
@@ -28,9 +30,11 @@ public class IntakeSubsystem extends SubsystemBase {
     private final DigitalChannel sensor2;
     private final DigitalChannel sensor3;
     private final DigitalChannel sensor4;
+    private double intakeRPM;
+    private double targetIntakeRPM;
     public IntakeSubsystem(HardwareMap hardwareMap, TelemetryManager telemetry) {
-        intakeMotor = hardwareMap.get(DcMotor.class, "intake"); // port 1 motor expansion hub
-        transferMotor = hardwareMap.get(DcMotor.class, "transfer"); // port 0 motor expansion hub
+        intakeMotor = hardwareMap.get(DcMotorEx.class, "intake"); // port 1 motor expansion hub
+        transferMotor = hardwareMap.get(DcMotorEx.class, "transfer"); // port 0 motor expansion hub
 
         sensor1 = hardwareMap.get(DigitalChannel.class, "sensor1"); // port 0 digital expansion hub
         sensor2 = hardwareMap.get(DigitalChannel.class, "sensor2"); // port 2 digital expansion hub
@@ -44,6 +48,9 @@ public class IntakeSubsystem extends SubsystemBase {
         limelight.setPollRateHz(LIMELIGHT_POLL_RATE_HZ);
         limelight.pipelineSwitch(LIMELIGHT_POLLEN_PIPELINE);
         limelight.start();
+
+        intakeRPM = 0;
+        targetIntakeRPM = 0;
 
         if (intakeMotorReversed) {
             intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -64,10 +71,13 @@ public class IntakeSubsystem extends SubsystemBase {
 
         LLResult result = getLatestLimelightResult();
         boolean valid = result != null && result.isValid();
+        updateIntakeRPM();
 
         telemetry.addLine("");
         telemetry.addLine("Intake/Storage");
         telemetry.addData("Intake Motor Power", getMotorPower());
+        telemetry.addData("Target Intake RPM", getTargetIntakeRPM());
+        telemetry.addData("Intake RPM", getIntakeRPM());
         telemetry.addData("Left Intake Pivot Servo", getLeftIntakePivotServoPosition());
         telemetry.addData("Right Intake Pivot Servo", getRightIntakePivotServoPosition());
         telemetry.addData("Sensor 1", getSensor1());
@@ -152,5 +162,23 @@ public class IntakeSubsystem extends SubsystemBase {
 
     public void stopLimelight() {
         limelight.stop();
+    }
+
+    public void updateIntakeRPM() {
+        double ticksPerSecond = transferMotor.getVelocity();
+        if (REVERSE_INTAKE_MOTOR_ENCODER_DIRECTION) ticksPerSecond *= -1;
+        intakeRPM = (ticksPerSecond * 60) / 28.0;
+    }
+
+    public double getIntakeRPM() {
+        return intakeRPM;
+    }
+
+    public double getTargetIntakeRPM() {
+        return targetIntakeRPM;
+    }
+
+    public void setTargetIntakeRPM(double targetIntakeRPM) {
+        this.targetIntakeRPM = targetIntakeRPM;
     }
 }

@@ -35,7 +35,7 @@ import org.firstinspires.ftc.teamcode.util.PoseStorage;
 @Configurable
 public abstract class BaseAuto extends OpMode {
     public static double PARK_TIME = 5;
-    public static double SHOOTER_SPIN_UP_TIME = 0;
+    public static double SHOOTER_SPIN_UP_TIME = 1;
     public static double AUTO_INTAKE_TIME = 1;
     public static double APRIL_TAG_ALIGN_DETECTION_TIME = 1;
     public static int MIN_POLLEN_TO_SHOOT = 3;
@@ -91,6 +91,12 @@ public abstract class BaseAuto extends OpMode {
 
     @Override
     public void init() {
+        allHubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : allHubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+            hub.clearBulkCache();
+        }
+
         PoseStorage.TEAM = team;
         updateForTeam();
         telemetryManager = PanelsTelemetry.INSTANCE.getTelemetry();
