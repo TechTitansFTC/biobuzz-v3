@@ -13,14 +13,14 @@ import org.firstinspires.ftc.teamcode.util.PIDController;
 
 @Configurable
 public class ScoringCommand extends CommandBase {
-    public static double RETAIN_BEARING_TIME = 0.1; // seconds
+    public static double RETAIN_BEARING_TIME = 0.3; // seconds
     public static double TURRET_PUSH_BACK_POWER = 0.4; // power out of 1
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KP = 0.003;
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KI = 0.0001;
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KD = 0.0;
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KF = 0.075;
-    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP = 0.0035;
-    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0.001;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP = 0.0025;
+    public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0.00005;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KD = 0;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KF = 0.025;
     public static double POLLEN_SHOOTER_MOTOR_CONTROLLER_KP = 0.003;
@@ -39,6 +39,7 @@ public class ScoringCommand extends CommandBase {
     public static double TARGET_TURRET_ROTATION_DEGREES = 361;
     public static double TARGET_SHOOTER_MOTOR_RPM = -1;
     public static boolean RETAIN_BEARING_TO_ZERO = true;
+    public static double TURRET_SERVO_POWER_LIMIT = 0.65;
 
     private final ScoringSubsystem scoringSubsystem;
     private final Follower follower;
@@ -69,15 +70,14 @@ public class ScoringCommand extends CommandBase {
         rpmTable = new InterpolatingTable();
         hoodTable = new InterpolatingTable();
 
-        rpmTable.put(6, 4000);
-        rpmTable.put(69.31, 4000);
-        rpmTable.put(48, 3650);
-        rpmTable.put(46.68, 3575);
-        rpmTable.put(41.14, 3500);
-        rpmTable.put(37.00, 3475);
-        rpmTable.put(33, 3300);
-        rpmTable.put(27.65, 3100);
-        rpmTable.put(0, 3350);
+        rpmTable.put(65.1, 3600);
+        rpmTable.put(51.4, 3480);
+        rpmTable.put(48.94, 3350);
+        rpmTable.put(47.03, 3300);
+        rpmTable.put(41.8, 3275);
+        rpmTable.put(38.88, 3250);
+        rpmTable.put(30.80, 3075);
+
 
         hoodTable.put(0, 0);
 
@@ -174,7 +174,6 @@ public class ScoringCommand extends CommandBase {
             }
         }
 
-// Apply hysteresis so the turret doesn't jitter back and forth across ±180°
         targetAngle = applyTurretHysteresis(targetAngle, currentValuePollenTurretServo);
 
         pollenTurretServoController.setTarget(targetAngle);
@@ -183,13 +182,14 @@ public class ScoringCommand extends CommandBase {
                 controllerTimer.seconds()
         );
 
-// Software hard-stop: block power that pushes further toward the encoder rollover
-// (Swap > 0 and < 0 if positive servo power decreases getPollenTurretAngleDegrees())
         if (currentValuePollenTurretServo >= TURRET_HARD_STOP_DEGREES) {
             pollenTurretServoPower = Math.min(pollenTurretServoPower, -TURRET_PUSH_BACK_POWER);
         } else if (currentValuePollenTurretServo <= -TURRET_HARD_STOP_DEGREES) {
             pollenTurretServoPower = Math.max(pollenTurretServoPower, TURRET_PUSH_BACK_POWER);
         }
+
+        pollenTurretServoPower = Math.min(pollenTurretServoPower, TURRET_SERVO_POWER_LIMIT);
+        pollenTurretServoPower = Math.max(pollenTurretServoPower, -TURRET_SERVO_POWER_LIMIT);
 
         scoringSubsystem.setPollenShooterTargetRPM(pollenTurretMotorController.getTarget());
         scoringSubsystem.setTargetPollenTurretAngleDegrees(pollenTurretServoController.getTarget());
