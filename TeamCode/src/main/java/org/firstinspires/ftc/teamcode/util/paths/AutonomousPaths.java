@@ -19,8 +19,8 @@ public class AutonomousPaths {
     private static final double[] RED_FLOWER_UP_2 = new double[]{48, 133, 90};
     private static final double[] RED_FLOWER_DOWN_1 = new double[]{26, 48, 180};
     private static final double[] RED_FLOWER_DOWN_2 = new double[]{12.5, 48, 180};
-    private static final double[] RED_GARDEN_1 = new double[]{23, 9, 200};
-    private static final double[] RED_GARDEN_2 = new double[]{10, 9, 180};
+    private static final double[] RED_GARDEN_1 = new double[]{23, 8, 200};
+    private static final double[] RED_GARDEN_2 = new double[]{8, 6.5, 180};
     private static final double[] RED_PARK = new double[]{9, 95, 90};
     private static final double[] RED_UP_DOWN_CONTROL = new double[]{80, 72, 0};
     private static final double[] RED_UP_GARDEN_CONTROL = new double[]{6, 15, 0};

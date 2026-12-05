@@ -41,7 +41,8 @@ public abstract class BaseAuto extends OpMode {
     public static double APRIL_TAG_ALIGN_DETECTION_TIME = 1;
     public static int MIN_POLLEN_TO_SHOOT = 3;
     public static double POLLEN_DETECT_BUFFER_TIME = 0.5;
-
+    public static double SHOOT_HOLD_TIME = 1.0;
+    private ElapsedTime shootTimer;
     private enum AutoState {
         START,
         IDLE,
@@ -126,6 +127,7 @@ public abstract class BaseAuto extends OpMode {
         autoTimer = new ElapsedTime();
         aprilTagTimer = new ElapsedTime();
         pollenDetectTimer = new ElapsedTime();
+        shootTimer = new ElapsedTime();
 
         boolean isBlue = "B".equals(team);
         bottomZone = new TriangleZone(
@@ -277,15 +279,14 @@ public abstract class BaseAuto extends OpMode {
     }
 
     private void handleShoot() {
-        if (autoTimer.seconds() <= SHOOTER_SPIN_UP_TIME) return;
-
         if (!isShooting) {
+            follower.stop(); // Hold position while shooting
             knowTip = false;
+            shootTimer.reset();
             CommandScheduler.getInstance().schedule(shootCommand);
             isShooting = true;
-        }
-
-        if (!CommandScheduler.getInstance().isScheduled(shootCommand)) {
+        } else if (!CommandScheduler.getInstance().isScheduled(shootCommand)
+                && shootTimer.seconds() >= SHOOT_HOLD_TIME) {
             isShooting = false;
             currentState = AutoState.IDLE;
         }

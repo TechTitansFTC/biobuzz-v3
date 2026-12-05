@@ -36,6 +36,7 @@ public class GroundIntakeController {
     public static double GROUND_INTAKE_TURN_KF = 0.0;
     public static double GROUND_INTAKE_FORWARD_POWER = 0.35;
     public static double GROUND_INTAKE_SCAN_TURN_POWER = 0.25;
+    public static boolean REVERSE_GROUND_INTAKE_TURN = true;
     public static double MIN_POLLEN_TA = 0.2;
     public static int POLLEN_CONFIRM_FRAMES = 3;
     public static double PATROL_VELOCITY_CONSTRAINT = 0.65;
@@ -146,6 +147,7 @@ public class GroundIntakeController {
                     -1.0,
                     1.0
             );
+            if (REVERSE_GROUND_INTAKE_TURN) turn *= -1;
             turnTimer.reset();
             follower.manual(GROUND_INTAKE_FORWARD_POWER, 0, turn);
         } else {
