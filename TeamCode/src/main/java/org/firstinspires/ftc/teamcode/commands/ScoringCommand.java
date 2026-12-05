@@ -15,9 +15,9 @@ import org.firstinspires.ftc.teamcode.util.PIDController;
 public class ScoringCommand extends CommandBase {
     public static double RETAIN_BEARING_TIME = 0.3; // seconds
     public static double TURRET_PUSH_BACK_POWER = 0.4; // power out of 1
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KP = 0.003;
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KI = 0.0001;
-    public static double POLLEN_TURRET_SERVO_CONTROLLER_KD = 0.0;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KP = 0.004;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KI = 0.0003;
+    public static double POLLEN_TURRET_SERVO_CONTROLLER_KD = 0.0002;
     public static double POLLEN_TURRET_SERVO_CONTROLLER_KF = 0.075;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KP = 0.0025;
     public static double POLLEN_TURRET_SERVO_CAMERA_CONTROLLER_KI = 0.00005;

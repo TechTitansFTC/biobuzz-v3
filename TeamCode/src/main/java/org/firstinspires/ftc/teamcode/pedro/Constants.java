@@ -51,8 +51,8 @@ public class Constants {
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.22083997667237244);
                 Controller secondaryTranslationalForward = Controller.proportional(0.09332072955868898);
-                Controller primaryTranslationalLateral = Controller.proportional(0.25583722553348723);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.10364074345931614);
+                Controller primaryTranslationalLateral = Controller.proportional(0.12);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.05);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));

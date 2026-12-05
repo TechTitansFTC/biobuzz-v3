@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ScoringSubsystem;
 import org.firstinspires.ftc.teamcode.util.GroundIntakeController;
 import org.firstinspires.ftc.teamcode.util.PoseStorage;
+import org.firstinspires.ftc.teamcode.util.TriangleZone;
 
 @Configurable
 public abstract class BaseAuto extends OpMode {
@@ -84,6 +85,10 @@ public abstract class BaseAuto extends OpMode {
     private int hasPollen = 0;
     private double intakeTime = 0;
     private List<LynxModule> allHubs;
+    public static double ZONE_TOLERANCE_INCHES = 2.0; // Prevents re-pathing from tiny odometry jitter at the edge
+
+    private TriangleZone bottomZone;
+    private TriangleZone topZone;
 
     protected BaseAuto(String team) {
         this.team = team;
@@ -121,6 +126,18 @@ public abstract class BaseAuto extends OpMode {
         autoTimer = new ElapsedTime();
         aprilTagTimer = new ElapsedTime();
         pollenDetectTimer = new ElapsedTime();
+
+        boolean isBlue = "B".equals(team);
+        bottomZone = new TriangleZone(
+                new double[]{isBlue ? 144 - 58 : 58, 46},
+                new double[]{isBlue ? 144 - 96 : 96, 0},
+                new double[]{isBlue ? 144 - 0  : 0,  15}
+        );
+        topZone = new TriangleZone(
+                new double[]{isBlue ? 144 - 58 : 58, 98},
+                new double[]{isBlue ? 144 - 96 : 96, 144},
+                new double[]{isBlue ? 144 - 0  : 0,  129}
+        );
 
         intakeCommand.schedule();
         scoringCommand.schedule();
@@ -235,21 +252,28 @@ public abstract class BaseAuto extends OpMode {
     }
 
     private void handleReadyToScore() {
+        double[] now = getCurrentPoseArray();
+
         if (knowTip) {
-            currentState = AutoState.SHOOT;
+            TriangleZone targetZone = tip ? topZone : bottomZone;
+            if (inZone(targetZone, now)) {
+                currentState = AutoState.SHOOT;
+            } else {
+                moveToZone(targetZone);
+            }
             return;
         }
 
-        if (Arrays.equals(currPos, down) || Arrays.equals(currPos, up)) {
+        if (inZone(bottomZone, now) || inZone(topZone, now)) {
             aprilTagTimer.reset();
             currentState = AutoState.CHECK_TIP;
             return;
         }
 
-        boolean goUp = Arrays.equals(currPos, flowerUp1)
-                || Arrays.equals(currPos, flowerUp2)
-                || currPos[1] >= FIELD_MID_Y;
-        moveTo(goUp ? up : down);
+        // Drive to whichever triangle is closer
+        double distBottom = bottomZone.distanceTo(now[0], now[1]);
+        double distTop = topZone.distanceTo(now[0], now[1]);
+        moveToZone(distTop < distBottom ? topZone : bottomZone);
     }
 
     private void handleShoot() {
@@ -309,22 +333,23 @@ public abstract class BaseAuto extends OpMode {
 
     private void handleCheckTip() {
         boolean tagVisible = scoringSubsystem.getBearing() != 361.0;
+        double[] now = getCurrentPoseArray();
 
-        if (Arrays.equals(currPos, down)) {
+        if (inZone(bottomZone, now)) {
             if (tagVisible) {
                 tip = false;
                 knowTip = true;
                 currentState = AutoState.IDLE;
             } else if (aprilTagTimer.seconds() >= APRIL_TAG_ALIGN_DETECTION_TIME) {
-                moveTo(up);
+                moveToZone(topZone);
             }
-        } else if (Arrays.equals(currPos, up)) {
+        } else if (inZone(topZone, now)) {
             if (tagVisible) {
                 tip = true;
                 knowTip = true;
                 currentState = AutoState.IDLE;
             } else if (aprilTagTimer.seconds() >= APRIL_TAG_ALIGN_DETECTION_TIME) {
-                moveTo(down);
+                moveToZone(bottomZone);
             }
         } else {
             currentState = AutoState.IDLE;
@@ -408,6 +433,16 @@ public abstract class BaseAuto extends OpMode {
     private double[] getCurrentPoseArray() {
         Pose p = follower.pose();
         return new double[]{p.x(), p.y(), Math.toDegrees(p.heading())};
+    }
+
+    private boolean inZone(TriangleZone zone, double[] pose) {
+        return zone.distanceTo(pose[0], pose[1]) <= ZONE_TOLERANCE_INCHES;
+    }
+
+    private void moveToZone(TriangleZone zone) {
+        double[] now = getCurrentPoseArray();
+        double[] pt = zone.closestPoint(now[0], now[1]);
+        moveToInState(now, new double[]{pt[0], pt[1], now[2]}, AutoState.MOVING);
     }
 
     private void updateTelemetry() {

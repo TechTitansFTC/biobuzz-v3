@@ -19,11 +19,11 @@ public class IntakeCommand extends CommandBase {
     public static double INTAKE_TARGET_RPM = 500;
     public static double INTAKE_MOTOR_POWER = 1;
     public static double LEFT_INTAKE_PIVOT_SERVO_DOWN_POSITION = 0.6;
-    public static double RIGHT_INTAKE_PIVOT_SERVO_DOWN_POSITION = 0.52;
+    public static double RIGHT_INTAKE_PIVOT_SERVO_DOWN_POSITION = 0.59;
     public static double LEFT_INTAKE_PIVOT_SERVO_UP_POSITION = 0.8;
     public static double LEFT_INTAKE_PIVOT_SERVO_MIDDLE_POSITION = 0.7;
-    public static double RIGHT_INTAKE_PIVOT_SERVO_UP_POSITION = 0.8;
-    public static double RIGHT_INTAKE_PIVOT_SERVO_MIDDLE_POSITION = 0.49;
+    public static double RIGHT_INTAKE_PIVOT_SERVO_UP_POSITION = 0.45;
+    public static double RIGHT_INTAKE_PIVOT_SERVO_MIDDLE_POSITION = 0.55;
     public static double INTAKE_PIVOT_UP_BUFFER_TIME = 0.25;
     public static boolean USE_SENSOR4_ONLY = false;
     private final IntakeSubsystem intakeSubsystem;

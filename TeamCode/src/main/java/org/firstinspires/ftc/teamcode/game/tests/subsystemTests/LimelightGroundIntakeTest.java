@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.tests;
+package org.firstinspires.ftc.teamcode.game.tests.subsystemTests;
 
 import static org.firstinspires.ftc.teamcode.commands.FlowerIntakeCommand.FLOWER_SERVO_UP;
 import static org.firstinspires.ftc.teamcode.commands.IntakeCommand.INTAKE_MOTOR_POWER;
@@ -34,6 +34,7 @@ public class LimelightGroundIntakeTest extends OpMode {
     public static double TURN_KI = 0.0;
     public static double TURN_KD = 0.0;
     public static double TURN_KF = 0.0;
+    public static boolean REVERSE_TURN = true;
     public static double FORWARD_POWER = 0.35;
     public static double MIN_POLLEN_TA = 0.2;
     public static int TARGET_POLLEN_COUNT = 3;
@@ -115,7 +116,7 @@ public class LimelightGroundIntakeTest extends OpMode {
         boolean currA = gamepad1.a;
         boolean currX = gamepad1.x;
 
-        if (currA && !prevA) {
+        if (true) {
             isChasing = true;
             turnController.reset();
             turnTimer.reset();
@@ -146,6 +147,7 @@ public class LimelightGroundIntakeTest extends OpMode {
                     -1.0,
                     1.0
             );
+            if (REVERSE_TURN) turn *= -1;
             turnTimer.reset();
             driveSubsystem.robotCentricDrive(0, FORWARD_POWER, turn);
         } else {
